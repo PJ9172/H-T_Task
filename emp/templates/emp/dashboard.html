@@ -1,0 +1,122 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Django Task</title>
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+
+<body>
+    <center>
+        <h1>Employees Data</h1>
+        <table border="1">
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Phone No.</th>
+                <th>Email-ID</th>
+                <th>Department</th>
+                <th colspan="2">Actions</th>
+                <!-- <th>Delete</th> -->
+            </tr>
+            {% for emp in emp_dict %}
+            <tr>
+                <td>{{emp.id}}</td>
+                <td>{{emp.name}}</td>
+                <td>{{emp.number}}</td>
+                <td>{{emp.email}}</td>
+                <td>{{emp.department}}</td>
+                <td><a href="/update?id={{emp.id}}"><button>Edit</button></a></td>
+                <td><a href="/delete?id={{emp.id}}"><button>Delete</button></a></td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="container">
+                <h1>Add New Employee</h1>
+                <div class="input-group">
+                    <div class="input-field">
+                        <label>Name</label>
+                        <input type="text" name="name" required>
+                    </div>
+                    <div class="input-field">
+                        <label>Phone No.</label>
+                        <input type="number" name="number" required>
+                    </div>
+                    <div class="input-field">
+                        <label>Email-ID</label>
+                        <input type="email" name="email" required>
+                    </div>
+                    <div class="input-field">
+                        <label>Department</label>
+                        <input type="text" name="department" required>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn">SUBMIT</button>
+            </div>
+        </form>
+    </center>
+
+    <div id="chat-button" class="chat-button" onclick="toggleChat()">
+        💬
+    </div>
+
+    <div id="chat-container" class="chat-container">
+        <div class="chat-header">
+            <b>DB Assistant</b>
+        </div>
+        <div id="chat-messages" class="chat-messages">
+        </div>
+        <div class="chat-footer">
+            <input type="text" id="user-query" placeholder="Ask about your data...">
+            <button onclick="sendToGemini()">Send</button>
+        </div>
+    </div>
+    <script>
+        function toggleChat() {
+            const chat = document.getElementById('chat-container');
+            chat.style.display = (chat.style.display === 'none' || chat.style.display === '') ? 'flex' : 'none';
+        }
+
+        async function sendToGemini() {
+            const inputField = document.getElementById('user-query');
+            const messageArea = document.getElementById('chat-messages');
+            const query = inputField.value;
+
+            if (!query) return;
+
+            // 1. Add User message to UI
+            messageArea.innerHTML += `<div style="align-self: flex-end; background: #e1ffc7; padding: 8px; border-radius: 8px; max-width: 80%;">${query}</div>`;
+            inputField.value = '';
+
+            // 2. Send to Django
+            try {
+                const response = await fetch('/chat/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}' // Important for Django security!
+                    },
+                    body: JSON.stringify({ message: query })
+                });
+
+                const data = await response.json();
+
+                // 3. Add Gemini's response to UI
+                messageArea.innerHTML += `<div style="align-self: flex-start; background: #f1f0f0; padding: 8px; border-radius: 8px; max-width: auto;">${data.reply}</div>`;
+
+                // Scroll to bottom
+                messageArea.scrollTop = messageArea.scrollHeight;
+            } catch (error) {
+                console.error("Error:", error);
+            }
+        }
+    </script>
+</body>
+
+</html>

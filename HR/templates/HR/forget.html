@@ -1,0 +1,25 @@
+{% load static %} 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Django Task</title>
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+</head>
+<body>
+    <form method="post">
+        {% csrf_token %}
+        <center>
+            <div class="container">
+                <h1>Check Username</h1>
+                <div class="input">
+                    Enter Username<br>
+                    <input type="text" name="username" required>
+                </div>
+                <button>SUBMIT</button>
+            </div>
+        </center>
+    </form>
+</body>
+</html>
